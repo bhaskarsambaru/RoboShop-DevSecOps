@@ -1,0 +1,21 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+
+# Credentials and private keys
+*.pem
+*.key
+.env
+.aws/
+
+# Log files
+*.log
+
+# Ansible
+*.retry
+.vault_pass
