@@ -64,7 +64,6 @@
        path: /app
        state: present
 
----
 - name: Configure and start custom systemd service
   hosts: catalohue
   become: true
