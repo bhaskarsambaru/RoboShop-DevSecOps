@@ -1,6 +1,6 @@
-- name: Installing nodejs application for catalogue
+- name: Install Node.js application for catalogue
   hosts: catalogue
-  become: yes
+  become: true
   gather_facts: false
 
   tasks:
@@ -8,14 +8,14 @@
       ansible.builtin.command: dnf module disable nodejs -y
       changed_when: false
 
-    - name: Enable and install Nodejs 24 stream
+    - name: Enable and install Node.js 24 stream
       ansible.builtin.dnf:
-      name: "@nodejs:24"
-      state: present
+        name: "@nodejs:24"
+        state: present
 
-    #  - name: Gather installed package facts
-    #    ansible.builtin.package_facts:
-    #    manager: auto
+    - name: Gather installed package facts
+      ansible.builtin.package_facts:
+        manager: auto
 
     - name: Verify Node.js package version
       ansible.builtin.assert:
@@ -24,26 +24,23 @@
           - "ansible_facts.packages['nodejs'][0].version is version('24.0.0', '>=')"
         fail_msg: "Node.js 24.0.0 or higher is required."
 
-    - name: Create a standard non-root user
-      hosts: catalogue
-      become: true
-      tasks:
-        - name: Add user 'appuser'
-          ansible.builtin.user:
-            name: appuser
-            shell: /sbin/nologin
-            create_home: /app
-            state: present
+    - name: Create application user
+      ansible.builtin.user:
+        name: appuser
+        shell: /sbin/nologin
+        home: /app
+        create_home: true
+        state: present
 
-    - name: Create a directory if it does not exist
+    - name: Create application directory
       ansible.builtin.file:
-      path: /app
-      state: directory
-      owner: root
-      group: root
-      mode: "0777"
+        path: /app
+        state: directory
+        owner: appuser
+        group: appuser
+        mode: "0777"
 
-    - name: Download a file to a specific location
+    - name: Download catalogue archive
       ansible.builtin.get_url:
         url: https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/catalogue-v4.zip
         dest: /tmp/catalogue.zip
@@ -51,23 +48,23 @@
         owner: root
         group: root
 
-    - name: Unzip a file already on the remote server
+    - name: Unzip catalogue archive
       ansible.builtin.unarchive:
         src: /tmp/catalogue.zip
         dest: /app/
-        remote_src: yes
+        remote_src: true
 
-    - name: Install npm dependencies in a specific directory
+    - name: Install npm dependencies
       community.general.npm:
         path: /app
         state: present
 
-- name: Configure and start custom systemd service
-  hosts: catalohue
+- name: Configure and start catalogue systemd service
+  hosts: catalogue
   become: true
 
   tasks:
-    - name: Create systemd service unit inline
+    - name: Create catalogue systemd service unit
       ansible.builtin.copy:
         dest: /etc/systemd/system/catalogue.service
         owner: root
@@ -79,7 +76,7 @@
           After=network-online.target
 
           [Service]
-          User=roboshop
+          User=appuser
           Environment=MONGO_URL="mongodb://172.31.35.42:27017/catalogue"
           ExecStart=/bin/node /app/server.js
           SyslogIdentifier=catalogue
@@ -88,7 +85,7 @@
 
           [Install]
           WantedBy=multi-user.target
-          notify: Reload and restart catalogue
+      notify: Reload and restart catalogue
 
   handlers:
     - name: Reload and restart catalogue
