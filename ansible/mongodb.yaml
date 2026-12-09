@@ -4,8 +4,8 @@
   gather_facts: false
 
   tasks:
-    - name: Create a file with specific content
-      ansible.builtin.copy:
+   - name: Create a file with specific content
+     ansible.builtin.copy:
       dest: /etc/yum.repos.d/mongo.repo
       content: |
        [mongodb-org-7.0]
