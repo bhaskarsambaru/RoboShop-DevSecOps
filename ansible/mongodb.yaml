@@ -16,12 +16,12 @@
 
     - name: Install mongodb
       ansible.builtin.package:
-      name: mongodb-org
+      name: mongod
       state: present
 
     - name: Enable and start mongodb
       ansible.builtin.service:
-      name: mongod
+      name: mongodb-org
       state: started
       enabled: true
 
