@@ -1,0 +1,114 @@
+- name: Installing nodejs application for catalogue
+  hosts: catalogue
+  become: yes
+  gather_facts: false
+
+  tasks:
+
+   - name: Disable Node.js DNF module stream
+     ansible.builtin.dnf:
+      name: "@nodejs"
+      state: absent
+
+   - name: Enable and install Node.js 24 stream
+     ansible.builtin.dnf:
+      name: "@nodejs:24"
+      state: present
+
+   - name: Gather installed package facts
+     ansible.builtin.package_facts:
+     manager: auto
+
+   - name: Verify Node.js package version
+     ansible.builtin.assert:
+       that:
+         - "'nodejs' in ansible_facts.packages"
+         - "ansible_facts.packages['nodejs'][0].version is version('24.0.0', '>=')"
+       fail_msg: "Node.js 24.0.0 or higher is required."
+
+   - name: Create a standard non-root user
+     hosts: catalogue
+     become: true
+     tasks:
+       - name: Add user 'appuser'
+         ansible.builtin.user:
+           name: appuser
+           shell: /sbin/nologin
+           create_home: /app
+           state: present
+
+   - name: Create a directory if it does not exist
+     ansible.builtin.file:
+     path: /app
+     state: directory
+     owner: root
+     group: root
+     mode: '0777'
+
+   - name: Download a file to a specific location
+     ansible.builtin.get_url:
+       url: https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/catalogue-v4.zip
+       dest: /tmp/catalogue.zip
+       mode: '0666'
+       owner: root
+       group: root
+
+   - name: Unzip a file already on the remote server
+     ansible.builtin.unarchive:
+       src: /tmp/catalogue.zip
+       dest: /app/
+       remote_src: yes
+
+   - name: Install npm dependencies in a specific directory
+     community.general.npm:
+       path: /app
+       state: present
+
+---
+- name: Configure and start custom systemd service
+  hosts: catalohue
+  become: true
+
+  tasks:
+    - name: Create systemd service unit inline
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/catalogue.service
+        owner: root
+        group: root
+        mode: '0666'
+        content: |
+          [Unit]
+          Description=Catalogue Service
+          After=network-online.target
+
+          [Service]
+          User=roboshop
+          Environment=MONGO_URL="mongodb://172.31.35.42:27017/catalogue"
+          ExecStart=/bin/node /app/server.js
+          SyslogIdentifier=catalogue
+          Restart=on-failure
+          RestartSec=5
+
+          [Install]
+          WantedBy=multi-user.target
+          notify: Reload and restart catalogue
+
+  handlers:
+    - name: Reload and restart catalogue
+      ansible.builtin.systemd_service:
+        name: catalogue.service
+        state: restarted
+        enabled: true
+        daemon_reload: true
+
+
+
+
+
+
+
+
+
+  
+
+
