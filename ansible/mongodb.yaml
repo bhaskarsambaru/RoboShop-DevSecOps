@@ -32,10 +32,10 @@
         regexp: '127\.0\.0\.1'
         replace: '0.0.0.0'
         backup: true
-      notify:
-             - Restart mongod
+        notify:
+              - Restart mongod
   
-      handlers:
+  handlers:
     - name: Restart mongod
       ansible.builtin.service:
       name: mongod
