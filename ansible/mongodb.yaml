@@ -4,40 +4,39 @@
   gather_facts: false
 
   tasks:
+    - name: Create a file with specific content
+      ansible.builtin.copy:
+      dest: /etc/yum.repos.d/mongo.repo
+      content: |
+       [mongodb-org-7.0]
+       name=MongoDB Repository
+       baseurl=https://repo.mongodb.org/yum/redhat/9/mongodb-org/7.0/x86_64/
+       enabled=1
+       gpgcheck=0 
 
-- name: Create a file with specific content
-  ansible.builtin.copy:
-    dest: /etc/yum.repos.d/mongo.repo
-    content: |
-      [mongodb-org-7.0]
-      name=MongoDB Repository
-      baseurl=https://repo.mongodb.org/yum/redhat/9/mongodb-org/7.0/x86_64/
-      enabled=1
-      gpgcheck=0 
+    - name: Install mongodb-org
+      ansible.builtin.package:
+      name: mongodb-org
+      state: present
 
-- name: Install mongodb-org
-  ansible.builtin.package:
-    name: mongod
-    state: present
-
-- name: Enable and start mongodb
-  ansible.builtin.service:
-    name: mongod
-    state: started
-    enabled: true
+    - name: Enable and start mongodb
+      ansible.builtin.service:
+      name: mongod
+      state: started
+      enabled: true
 
 
-- name: Replace all occurrences of old_value with new_value
-  ansible.builtin.replace:
-    path: /etc/mongod.conf
-    regexp: '127.0.0.1'
-    replace: '0.0.0.0'
-    backup: true # Optional: creates a timestamped backup before editing
+    - name: Replace all occurrences of old_value with new_value
+      ansible.builtin.replace:
+      path: /etc/mongod.conf
+      regexp: '127.0.0.1'
+      replace: '0.0.0.0'
+      backup: true # Optional: creates a timestamped backup before editing
 
-- name: Restart mongodb-org
-  ansible.builtin.service:
-    name: mongodb-org
-    state: restarted
+    - name: Restart mongodb-org
+      ansible.builtin.service:
+      name: mongodb-org
+      state: restarted
 
 
 
