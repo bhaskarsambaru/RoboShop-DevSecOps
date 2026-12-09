@@ -37,6 +37,14 @@
       ansible.builtin.service:
         name: mongod
         state: restarted
+        notify:
+             - Restart mongod
+
+  handlers:
+   - name: Restart mongod
+     ansible.builtin.service:
+      name: mongod
+      state: restarted
 
 
 
