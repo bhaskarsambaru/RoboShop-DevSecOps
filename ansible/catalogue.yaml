@@ -8,7 +8,7 @@
       ansible.builtin.command: dnf module disable nodejs -y
       changed_when: false
 
-    - name: Enable and install Node.js 24 stream
+    - name: Enable and install Nodejs 24 stream
       ansible.builtin.dnf:
       name: "@nodejs:24"
       state: present
