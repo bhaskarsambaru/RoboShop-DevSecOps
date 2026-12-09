@@ -1,7 +1,9 @@
 - name: Install mongodb service
-- hosts: mongodb
-- become: yes
-- gathet_facts: false
+  hosts: mongodb
+  become: yes
+  gather_facts: false
+
+  tasks:
 
 - name: Create a file with specific content
   ansible.builtin.copy:
@@ -15,12 +17,12 @@
 
 - name: Install mongodb-org
   ansible.builtin.package:
-    name: mongodb-org
+    name: mongod
     state: present
 
-- name: Enable and start nginx
+- name: Enable and start mongodb
   ansible.builtin.service:
-    name: mongodb-org
+    name: mongod
     state: started
     enabled: true
 
@@ -29,7 +31,7 @@
   ansible.builtin.replace:
     path: /etc/mongod.conf
     regexp: '127.0.0.1'
-    replace: 'n0.0.0.0'
+    replace: '0.0.0.0'
     backup: true # Optional: creates a timestamped backup before editing
 
 - name: Restart mongodb-org
