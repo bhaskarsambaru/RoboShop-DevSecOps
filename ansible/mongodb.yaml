@@ -14,7 +14,7 @@
        enabled=1
        gpgcheck=0 
 
-    - name: Install mongodb-org
+    - name: Install mongodb
       ansible.builtin.package:
       name: mongodb-org
       state: present
