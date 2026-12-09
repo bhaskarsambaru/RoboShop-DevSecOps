@@ -15,9 +15,9 @@
       name: "@nodejs:24"
       state: present
 
-   - name: Gather installed package facts
-     ansible.builtin.package_facts:
-     manager: auto
+  #  - name: Gather installed package facts
+  #    ansible.builtin.package_facts:
+  #    manager: auto
 
    - name: Verify Node.js package version
      ansible.builtin.assert:
