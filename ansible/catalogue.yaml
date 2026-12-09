@@ -1,4 +1,4 @@
-- name: Install Node.js application for catalogue
+- name: Installing nodejs application for catalogue
   hosts: catalogue
   become: true
   gather_facts: false
@@ -8,7 +8,7 @@
       ansible.builtin.command: dnf module disable nodejs -y
       changed_when: false
 
-    - name: Enable and install Node.js 24 stream
+    - name: Enable and install Nodejs 24 stream
       ansible.builtin.dnf:
         name: "@nodejs:24"
         state: present
@@ -24,11 +24,10 @@
           - "ansible_facts.packages['nodejs'][0].version is version('24.0.0', '>=')"
         fail_msg: "Node.js 24.0.0 or higher is required."
 
-    - name: Create application user
+    - name: Add user 'appuser'
       ansible.builtin.user:
         name: appuser
         shell: /sbin/nologin
-        home: /app
         create_home: true
         state: present
 
@@ -59,12 +58,12 @@
         path: /app
         state: present
 
-- name: Configure and start catalogue systemd service
+- name: Configure and start custom systemd service
   hosts: catalogue
   become: true
 
   tasks:
-    - name: Create catalogue systemd service unit
+    - name: Create systemd service unit inline
       ansible.builtin.copy:
         dest: /etc/systemd/system/catalogue.service
         owner: root
