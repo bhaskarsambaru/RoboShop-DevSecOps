@@ -118,17 +118,17 @@ resource "aws_nat_gateway" "main" {
 resource "aws_route" "public" {
   route_table_id         = aws_route_table.public.id
   destination_cidr_block = "0.0.0.0/0"
-  gateway_id             = aws_internet_gateway.main.id
+  gateway_id             = aws_internet_gateway.igw.id
 }
 
 resource "aws_route" "private" {
   route_table_id         = aws_route_table.private.id
-  destination_cidr_block = "10.0.11.0/24"
+  destination_cidr_block = "0.0.0.0/0"
   nat_gateway_id = aws_nat_gateway.main.id
 }
 
 resource "aws_route" "database" {
   route_table_id         = aws_route_table.database.id
-  destination_cidr_block = "10.0.21.0/24"
+  destination_cidr_block = "0.0.0.0/0"
   nat_gateway_id = aws_nat_gateway.main.id
 }
