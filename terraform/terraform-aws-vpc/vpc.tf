@@ -34,7 +34,7 @@ resource "aws_subnet" "private_subnet" {
   vpc_id = aws_vpc.main.id
   cidr_block = each.value.cidr_block
   availability_zone       = each.value.availability_zone
-  map_private_ip_on_launch = true
+  map_public_ip_on_launch = false
 
 
   tags = {
@@ -48,7 +48,7 @@ resource "aws_subnet" "database_subnet" {
   vpc_id = aws_vpc.main.id
   cidr_block = each.value.cidr_block
   availability_zone       = each.value.availability_zone
-  map_database_ip_on_launch = true
+  map_public_ip_on_launch = false
 
   tags = {
     Name = "${local.resource_name}-${each.key}"
@@ -77,5 +77,17 @@ resource "aws_route_table" "database" {
   tags = {
     Name = "${local.resource_name}-database-rt"
   }
+}
+
+resource "aws_route_table_association" "public" {
+  route_table_id = aws_route_table.public.id
+}
+
+resource "aws_route_table_association" "private" {
+  route_table_id = aws_route_table.private.id
+}
+
+resource "aws_route_table_association" "database" {
+  route_table_id = aws_route_table.database.id
 }
 
