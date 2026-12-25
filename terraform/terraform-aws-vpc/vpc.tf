@@ -80,14 +80,20 @@ resource "aws_route_table" "database" {
 }
 
 resource "aws_route_table_association" "public" {
+  for_each       = aws_subnet.public_subnet
+  subnet_id      = each.value.id
   route_table_id = aws_route_table.public.id
 }
 
 resource "aws_route_table_association" "private" {
+  for_each       = aws_subnet.private_subnet
+  subnet_id      = each.value.id
   route_table_id = aws_route_table.private.id
 }
 
 resource "aws_route_table_association" "database" {
+  for_each       = aws_subnet.database_subnet
+  subnet_id      = each.value.id
   route_table_id = aws_route_table.database.id
 }
 
