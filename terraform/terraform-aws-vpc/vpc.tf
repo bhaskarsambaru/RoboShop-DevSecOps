@@ -22,32 +22,36 @@ resource "aws_subnet" "public_subnet" {
   cidr_block = each.value.cidr_block
   availability_zone       = each.value.availability_zone
   map_public_ip_on_launch = true
-}
 
-tags = {
+  tags = {
     Name = "${local.resource_name}-${each.key}"
 }
+}
+
 
 resource "aws_subnet" "private_subnet" {
   for_each = var.private_subnets
   vpc_id = aws_vpc.main.id
   cidr_block = each.value.cidr_block
   availability_zone       = each.value.availability_zone
-  map_public_ip_on_launch = true
-}
+  map_private_ip_on_launch = true
 
-tags = {
+
+  tags = {
     Name = "${local.resource_name}-${each.key}"
 }
+}
+
 
 resource "aws_subnet" "database_subnet" {
   for_each = var.database_subnets
   vpc_id = aws_vpc.main.id
   cidr_block = each.value.cidr_block
   availability_zone       = each.value.availability_zone
-  map_public_ip_on_launch = true
-}
+  map_database_ip_on_launch = true
 
-tags = {
+  tags = {
     Name = "${local.resource_name}-${each.key}"
 }
+}
+
