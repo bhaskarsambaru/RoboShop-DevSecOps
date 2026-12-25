@@ -7,3 +7,11 @@ resource "aws_vpc" "main" {
     Name = local.resource_name
   }
 }
+
+resource "aws_internet_gateway" "igw" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name = local.resource_name-igw
+   }
+}
