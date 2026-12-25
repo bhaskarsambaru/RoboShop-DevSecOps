@@ -20,11 +20,11 @@ variable "public_subnets" {
   }))
   default = {
     public-a = {
-      cidr_block        = "10.0.1.0/16"
+      cidr_block        = "10.0.1.0/24"
       availability_zone = "us-east-1a"
     }
     public-b = {
-      cidr_block        = "10.0.2.0/16"
+      cidr_block        = "10.0.2.0/24"
       availability_zone = "us-east-1b"
     }
   }
@@ -37,12 +37,12 @@ variable "private_subnets" {
     availability_zone = string
   }))
   default = {
-    public-a = {
-      cidr_block        = "10.0.11.0/16"
+    private-a = {
+      cidr_block        = "10.0.11.0/24"
       availability_zone = "us-east-1a"
     }
-    public-b = {
-      cidr_block        = "10.0.12.0/16"
+    private-b = {
+      cidr_block        = "10.0.12.0/24"
       availability_zone = "us-east-1b"
     }
   }
@@ -55,12 +55,12 @@ variable "database_subnets" {
     availability_zone = string
   }))
   default = {
-    public-a = {
-      cidr_block        = "10.0.21.0/16"
+    database-a = {
+      cidr_block        = "10.0.21.0/24"
       availability_zone = "us-east-1a"
     }
-    public-b = {
-      cidr_block        = "10.0.22.0/16"
+    database-b = {
+      cidr_block        = "10.0.22.0/24"
       availability_zone = "us-east-1b"
     }
   }
