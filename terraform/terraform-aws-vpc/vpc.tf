@@ -12,12 +12,42 @@ resource "aws_internet_gateway" "igw" {
   vpc_id = aws_vpc.main.id
 
   tags = {
-    Name = ${local.resource_name}-igw
+    Name = "${local.resource_name}-igw"
    }
 }
 
 resource "aws_subnet" "public_subnet" {
   for_each = var.public_subnets
   vpc_id = aws_vpc.main.id
-  cidr_block = var.public_subnet.cidr_block.id
+  cidr_block = each.value.cidr_block
+  availability_zone       = each.value.availability_zone
+  map_public_ip_on_launch = true
+}
+
+tags = {
+    Name = "${local.resource_name}-${each.key}"
+}
+
+resource "aws_subnet" "private_subnet" {
+  for_each = var.private_subnets
+  vpc_id = aws_vpc.main.id
+  cidr_block = each.value.cidr_block
+  availability_zone       = each.value.availability_zone
+  map_public_ip_on_launch = true
+}
+
+tags = {
+    Name = "${local.resource_name}-${each.key}"
+}
+
+resource "aws_subnet" "database_subnet" {
+  for_each = var.database_subnets
+  vpc_id = aws_vpc.main.id
+  cidr_block = each.value.cidr_block
+  availability_zone       = each.value.availability_zone
+  map_public_ip_on_launch = true
+}
+
+tags = {
+    Name = "${local.resource_name}-${each.key}"
 }
