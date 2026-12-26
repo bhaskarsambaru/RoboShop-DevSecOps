@@ -11,5 +11,5 @@ variable "vpc_cidr" {
 }
 
 variable "region" {
-    type = string
+  type = string
 }
