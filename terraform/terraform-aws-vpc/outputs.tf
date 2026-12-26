@@ -4,16 +4,13 @@ output "vpc_id" {
 }
 
 output "public_subnet_ids" {
-  description = "IDs of the public subnets"
-  value       = aws_subnet.public[*].id
+  value = values(aws_subnet.public_subnet)[*].id
 }
 
 output "private_subnet_ids" {
-  description = "IDs of the private subnets"
-  value       = aws_subnet.private[*].id
+  value = values(aws_subnet.private_subnet)[*].id
 }
 
 output "database_subnet_ids" {
-  description = "IDs of the database subnets"
-  value       = aws_subnet.database[*].id
+  value = values(aws_subnet.database_subnet)[*].id
 }
