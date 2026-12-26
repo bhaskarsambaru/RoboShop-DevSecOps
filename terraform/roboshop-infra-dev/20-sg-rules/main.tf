@@ -40,3 +40,19 @@ resource "aws_vpc_security_group_ingress_rule" "bastion_to_servers" {
   to_port     = 22
   ip_protocol = "tcp"
 }
+
+resource "aws_vpc_security_group_ingress_rule" "public_frontend" {
+  security_group_id = data.aws_ssm_parameter.sg_ids["frontend-alb"].value
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 80
+  to_port           = 80
+  ip_protocol       = "tcp"
+}
+
+resource "aws_vpc_security_group_egress_rule" "allow_outbound" {
+  for_each = var.sg_names
+
+  security_group_id = data.aws_ssm_parameter.sg_ids[each.key].value
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+}

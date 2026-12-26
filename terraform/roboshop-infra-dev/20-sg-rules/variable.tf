@@ -22,3 +22,7 @@ variable "sg_rules" {
     port        = number
   }))
 }
+
+variable "admin_cidr" {
+  type = string
+}
