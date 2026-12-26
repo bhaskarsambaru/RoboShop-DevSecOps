@@ -26,7 +26,3 @@ variable "sg_rules" {
 variable "admin_cidr" {
   type = string
 }
-
-variable "BUCKET" {
-  type = string
-}
