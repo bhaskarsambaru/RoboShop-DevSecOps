@@ -17,3 +17,26 @@ resource "aws_vpc_security_group_ingress_rule" "allow" {
   to_port     = each.value.port
   ip_protocol = "tcp"
 }
+
+resource "aws_vpc_security_group_ingress_rule" "laptop_to_bastion" {
+  security_group_id = data.aws_ssm_parameter.sg_ids["bastion"].value
+  cidr_ipv4         = var.admin_cidr
+  from_port         = 22
+  to_port           = 22
+  ip_protocol       = "tcp"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "bastion_to_servers" {
+  for_each = setsubtract(var.sg_names, toset([
+    "bastion",
+    "frontend-alb",
+    "backend-alb"
+  ]))
+
+  security_group_id            = data.aws_ssm_parameter.sg_ids[each.key].value
+  referenced_security_group_id = data.aws_ssm_parameter.sg_ids["bastion"].value
+
+  from_port   = 22
+  to_port     = 22
+  ip_protocol = "tcp"
+}
